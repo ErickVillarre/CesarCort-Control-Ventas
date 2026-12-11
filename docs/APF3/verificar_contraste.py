@@ -1,6 +1,7 @@
 """Calcula contraste de pares semánticos del CRM; no es una auditoría WCAG integral."""
 
 import json
+import argparse
 import re
 from datetime import date
 from pathlib import Path
@@ -9,6 +10,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 CSS = (HERE / "../../frontend/src/index.css").resolve()
 OUT = HERE / "evidencias/redisenio-contraste.json"
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--output", type=Path, default=OUT,
+                    help="ruta del JSON; por omisión actualiza la evidencia APF3")
+output = parser.parse_args().output
 STYLES = CSS.read_text(encoding="utf-8")
 MODES = ("normal", "protanopia", "deuteranopia", "tritanopia",
          "acromatopsia", "alto-contraste")
@@ -77,7 +83,8 @@ for mode in MODES:
         "cumple_umbral_en_pares_evaluados": minimum >= 4.5,
         "pares": values,
     }
-OUT.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+output.parent.mkdir(parents=True, exist_ok=True)
+output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 print("Contrastes mínimos:", {k: v["minimo"] for k,v in result["modos"].items()})
 if any(not x["cumple_umbral_en_pares_evaluados"] for x in result["modos"].values()):
     raise SystemExit("Algún par no alcanza 4.5:1")
