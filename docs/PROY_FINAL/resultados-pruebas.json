@@ -98,6 +98,13 @@
       "run_id": 48800946663,
       "url": "https://github.com/ErickVillarre/CesarCort-Control-Ventas/actions/runs/48800946663",
       "creado_utc": "2026-12-11T14:18:33Z"
+    },
+    "ejecucion_corte_reportes": {
+      "resultado": "success",
+      "commit": "933edad29a4c67bb05006213f6f6d225210100cf",
+      "run_id": 48801412094,
+      "url": "https://github.com/ErickVillarre/CesarCort-Control-Ventas/actions/runs/48801412094",
+      "creado_utc": "2026-12-11T14:21:11Z"
     }
   }
 }

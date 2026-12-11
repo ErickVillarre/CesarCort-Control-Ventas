@@ -80,7 +80,7 @@ No se ejecutó una prueba actual con navegador automatizado: no se encontró Pla
 | `py -3 tests/monitor_simulation.py` | Secuencia ERROR/ERROR/CRITICAL aprobada |
 | Verificación live local | Login de admin, gerente y vendedor; permisos y salud API correctos |
 | Health monitor real | 14/14 respuestas sanas en la ventana registrada; solo local |
-| GitHub Actions `APF3 CI` | Exitoso para el commit `f97ac3d`; [ejecución 48800946663](https://github.com/ErickVillarre/CesarCort-Control-Ventas/actions/runs/48800946663) |
+| GitHub Actions `APF3 CI` | Exitoso para el commit de aplicación `f97ac3d` y el corte de reportes `933edad`; [ejecución actual](https://github.com/ErickVillarre/CesarCort-Control-Ventas/actions/runs/48801412094) |
 
 Los resultados sanitizados incluyen fecha, entorno, comando, commit de aplicación y límites en `resultados-pruebas.json`. La CI corre lint/build de frontend, backend, construcción y smoke de la imagen PHP, y pruebas operativas de respaldo/monitor. GitHub Actions completó con éxito estos jobs al recibir el push de la rama nueva.
 
