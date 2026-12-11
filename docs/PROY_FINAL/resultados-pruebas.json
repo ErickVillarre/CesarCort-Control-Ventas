@@ -92,6 +92,12 @@
   "ci": {
     "workflow": ".github/workflows/apf3-ci.yml",
     "rama_nueva_configurada": true,
-    "ejecucion_github_actions": "Pendiente de que termine el push a la rama autorizada"
+    "ejecucion_github_actions": {
+      "resultado": "success",
+      "commit": "f97ac3d27c1eca2cd6c69241b806ef2f55a1500e",
+      "run_id": 48800946663,
+      "url": "https://github.com/ErickVillarre/CesarCort-Control-Ventas/actions/runs/48800946663",
+      "creado_utc": "2026-12-11T14:18:33Z"
+    }
   }
 }
