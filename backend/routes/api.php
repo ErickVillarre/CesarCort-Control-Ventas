@@ -16,8 +16,10 @@ use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\StockAlertaController;
 use App\Http\Controllers\PublicPortalController;
 use App\Http\Controllers\SolicitudController;
+use App\Http\Controllers\IncidentController;
+use App\Http\Controllers\HealthController;
 
-Route::get('health', fn () => response()->json(['status' => 'ok']));
+Route::get('health', HealthController::class);
 Route::post('login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 Route::post('public/solicitudes', [PublicPortalController::class, 'storeSolicitud'])->middleware('throttle:5,1');
 Route::get('public/solicitudes', [PublicPortalController::class, 'solicitudes'])->middleware(['auth:sanctum', 'permission:web_requests.view']);
@@ -35,6 +37,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('solicitudes/{id}/asignar', [SolicitudController::class, 'asignar']);
         Route::patch('solicitudes/{id}/resolver', [SolicitudController::class, 'resolver']);
         Route::get('dashboard', DashboardController::class)->middleware('permission:dashboard.ver');
+
+        Route::get('incidentes', [IncidentController::class, 'index'])->middleware('permission:incidentes.ver');
+        Route::post('incidentes', [IncidentController::class, 'store'])->middleware('permission:incidentes.crear');
+        Route::patch('incidentes/{incident}', [IncidentController::class, 'update'])->middleware('permission:incidentes.editar');
 
         Route::get('mantenimiento/dashboard', [MantenimientoController::class, 'dashboard'])->middleware('permission:mantenimiento.ver');
         Route::get('mantenimiento/maquinarias', [MantenimientoController::class, 'maquinas'])->middleware('permission:mantenimiento.ver');

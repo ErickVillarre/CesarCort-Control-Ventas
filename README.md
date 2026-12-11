@@ -39,6 +39,21 @@ npm run dev
 
 Configura `VITE_API_URL` según el entorno. Un build de producción requiere la URL **HTTPS real** de la API; la interfaz muestra un error de configuración si falta. Los datos y operaciones del CRM pasan por autenticación y permisos del backend.
 
+## Entrega final (11 de diciembre de 2026)
+
+El trabajo de entrega se conserva en la rama `entrega-final-integrador-ii`, creada desde `apf3-integrador-ii`. Los informes actuales están en [docs/PROY_FINAL](docs/PROY_FINAL/README.md). Esta entrega usa una base SQLite sintética aislada bajo `%LOCALAPPDATA%\CesarControl\apf3-demo`; no modifica la antigua base MySQL ni reutiliza sus datos.
+
+Para iniciar la demostración local:
+
+```powershell
+scripts/prepare-demo.ps1
+scripts/start-demo.ps1 -LocalOnly
+```
+
+Abre `http://127.0.0.1:8000/login`. El monitor independiente escribe en `%LOCALAPPDATA%\CesarControl\apf3-demo\monitor.csv`. Las credenciales privadas están en `%LOCALAPPDATA%\CesarControl\apf3-demo\credenciales-demo.txt`. Para detener únicamente los procesos registrados por esta demostración: `scripts/stop-demo.ps1`.
+
+La publicación HTTPS con Cloudflare Quick Tunnel se intentó y recibió HTTP 429 al aprovisionar. No hay una URL pública activa en este corte. Si Quick Tunnel vuelve a aprovisionar, `scripts/start-tunnel.ps1` conecta el proceso local ya iniciado sin reconstruir ni detener la API. Consulta [operacion-demo.md](docs/PROY_FINAL/operacion-demo.md) antes de la exposición; el acceso local solo funciona desde esta PC.
+
 ## Verificación
 
 ```powershell

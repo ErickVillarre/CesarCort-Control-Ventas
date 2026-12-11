@@ -39,9 +39,16 @@ class RolesAndDemoUsersSeeder extends Seeder
                 return;
             }
 
-            $demoPassword = (string) env('DEMO_USER_PASSWORD', '');
-            if (strlen($demoPassword) < 12) {
-                throw new \RuntimeException('DEMO_USER_PASSWORD debe tener al menos 12 caracteres para crear usuarios demo.');
+            $fallbackPassword = (string) env('DEMO_USER_PASSWORD', '');
+            $demoPasswords = [
+                'admin' => (string) (env('DEMO_ADMIN_PASSWORD') ?: $fallbackPassword),
+                'gerente' => (string) (env('DEMO_MANAGER_PASSWORD') ?: $fallbackPassword),
+                'vendedor' => (string) (env('DEMO_SELLER_PASSWORD') ?: $fallbackPassword),
+            ];
+            foreach ($demoPasswords as $role => $demoPassword) {
+                if (strlen($demoPassword) < 12) {
+                    throw new \RuntimeException("La contraseña de demo del rol {$role} debe tener al menos 12 caracteres.");
+                }
             }
 
             $adminRole = Role::where('name', 'admin')->first();
@@ -60,11 +67,11 @@ class RolesAndDemoUsersSeeder extends Seeder
                     ]
                 );
 
-                User::firstOrCreate(
+                User::updateOrCreate(
                     ['email' => 'admin.demo@cesarcontrol.test'],
                     [
                         'name' => 'Administrador Principal',
-                        'password' => Hash::make($demoPassword),
+                        'password' => Hash::make($demoPasswords['admin']),
                         'rol' => 'admin',
                         'employee_id' => $adminEmployee->id,
                         'role_id' => $adminRole->id,
@@ -91,11 +98,11 @@ class RolesAndDemoUsersSeeder extends Seeder
 
                 $role = Role::where('name', $demo['role'])->firstOrFail();
 
-                User::firstOrCreate(
+                User::updateOrCreate(
                     ['email' => $demo['email']],
                     [
                         'name' => trim($demo['nombre'] . ' ' . $demo['apellidos']),
-                        'password' => Hash::make($demoPassword),
+                        'password' => Hash::make($demoPasswords[$demo['role']]),
                         'rol' => 'vendedor',
                         'employee_id' => $empleado->id,
                         'role_id' => $role->id,
@@ -133,6 +140,7 @@ class RolesAndDemoUsersSeeder extends Seeder
             'roles' => 'Administracion',
             'configuracion' => 'Configuracion',
             'solicitudes' => 'Solicitudes',
+            'incidentes' => 'Operaciones',
         ];
 
         $actions = [
@@ -233,6 +241,7 @@ class RolesAndDemoUsersSeeder extends Seeder
                     'mantenimiento.aprobar', 'marketing.ver', 'reportes.ver',
                     'reportes.exportar', 'reports.view', 'web_requests.view', 'web_requests.manage',
                     'solicitudes.ver', 'solicitudes.crear', 'solicitudes.gestionar',
+                    'incidentes.ver', 'incidentes.crear', 'incidentes.editar',
                 ],
             ],
             'vendedor' => [

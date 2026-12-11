@@ -31,6 +31,7 @@ Registro técnico del tercer avance de Curso Integrador II. Fecha de apertura: *
 | Hechos resumidos para redactar el informe | [resumen-para-informe.md](resumen-para-informe.md) |
 | Presentación APF3 (15 diapositivas) | [Presentacion-APF3-CesarControl.pptx](Presentacion-APF3-CesarControl.pptx) |
 | Guion para exponer | [guion-presentacion.md](guion-presentacion.md) |
+| Entrega final y estado del despliegue | [docs/PROY_FINAL](../PROY_FINAL/README.md) |
 | Capturas actuales y contraste de la nueva paleta | [evidencias](evidencias/) |
 
 ## Criterio de cierre

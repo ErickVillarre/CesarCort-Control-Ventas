@@ -3,8 +3,9 @@ import { announceResult } from "../accessibilityEvents";
 
 const configuredApi = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
 const apiBase = configuredApi || (import.meta.env.DEV ? "http://127.0.0.1:8000/api" : null);
-const apiConfigError = import.meta.env.PROD && (!apiBase || !apiBase.startsWith("https://"))
-  ? "API no configurada. Define VITE_API_URL con la URL HTTPS de Laravel y vuelve a desplegar."
+const isSecureApiBase = apiBase?.startsWith("https://") || (apiBase?.startsWith("/") && !apiBase.startsWith("//"));
+const apiConfigError = import.meta.env.PROD && !isSecureApiBase
+  ? "API no configurada. Define VITE_API_URL como una URL HTTPS o como /api para usar el mismo origen."
   : null;
 const api = axios.create({
   baseURL: apiBase || undefined,

@@ -1,6 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  AlertTriangle,
   BadgeDollarSign,
   BarChart3,
   BriefcaseBusiness,
@@ -34,6 +35,7 @@ import Caja from "./Caja";
 import Marketing from "./Marketing";
 import Reportes from "./Reportes";
 import Solicitudes from "./Solicitudes";
+import Incidentes from "./Incidentes";
 import toast from "react-hot-toast";
 
 const hasPermission = (user, permission) => {
@@ -81,6 +83,7 @@ const menuGroups = [
     category: "Operaciones",
     items: [
       { name: "mantenimiento", label: "Mantenimiento", icon: Wrench, permission: "mantenimiento.ver" },
+      { name: "incidentes", label: "Incidentes TI", icon: AlertTriangle, permission: "incidentes.ver" },
     ],
   },
   {
@@ -244,6 +247,8 @@ function Dashboard({ setIsAuth, onLogout }) {
         return <Reportes />;
       case "solicitudes":
         return <Solicitudes user={user} />;
+      case "incidentes":
+        return <Incidentes />;
       case "asistencia":
         return <OperationalModule title="Asistencia" subtitle="Control del personal" icon={ClipboardList} rows={["Empleados activos", "Asistencia", "Observaciones"]} />;
       case "configuracion":

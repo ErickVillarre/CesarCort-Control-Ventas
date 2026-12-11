@@ -2,9 +2,9 @@ name: APF3 CI
 
 on:
   push:
-    branches: [apf3-integrador-ii]
+    branches: [apf3-integrador-ii, entrega-final-integrador-ii]
   pull_request:
-    branches: [apf3-integrador-ii]
+    branches: [apf3-integrador-ii, entrega-final-integrador-ii]
 
 permissions:
   contents: read
@@ -67,3 +67,15 @@ jobs:
       - name: Remove smoke container
         if: always()
         run: docker rm -f cesarcontrol-apf3-ci || true
+
+  local-operations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify backup and isolated restore
+        run: python tests/backup_restore_test.py
+      - name: Simulate monitor failure without interrupting the application
+        run: python tests/monitor_simulation.py

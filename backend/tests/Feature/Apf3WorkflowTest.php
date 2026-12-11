@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -79,14 +80,78 @@ class Apf3WorkflowTest extends TestCase
         $sale = $this->postJson('/api/ventas', $this->saleData($client->id, $product->id))
             ->assertCreated()->assertJsonPath('estado', 'pendiente_caja');
         $this->assertEquals(5, $product->fresh()->stock);
+        $this->assertDatabaseHas('detalle_ventas', [
+            'venta_id' => $sale->json('id'),
+            'producto_id' => $product->id,
+            'cantidad' => 2,
+        ]);
 
         Sanctum::actingAs($admin);
-        $this->getJson('/api/ventas')->assertOk();
+        $this->getJson('/api/ventas')->assertOk()->assertJsonCount(1)->assertJsonPath('0.id', $sale->json('id'));
         $this->postJson('/api/ventas', $this->saleData($client->id, $product->id, true))
             ->assertCreated()->assertJsonPath('estado', 'cobrada');
         $this->assertEquals(3, $product->fresh()->stock);
         $this->assertDatabaseHas('ventas', ['id' => $sale->json('id'), 'estado' => 'pendiente_caja']);
         $this->assertDatabaseHas('venta_pagos', ['metodo' => 'efectivo', 'estado' => 'validado']);
+    }
+
+    public function test_invalid_login_is_unauthorized_and_insufficient_stock_does_not_create_sale(): void
+    {
+        $cashier = $this->userWithRole('caja', ['ventas.crear', 'caja.cobrar']);
+        $client = Cliente::create(['nombre' => 'Cliente de stock', 'tipo_cliente' => 'regular']);
+        $product = Producto::create(['nombre' => 'Bisagra demo', 'precio' => 20, 'stock' => 1, 'tipo' => 'accesorio']);
+
+        $this->postJson('/api/login', ['email' => $cashier->email, 'password' => 'clave-incorrecta'])
+            ->assertUnauthorized()
+            ->assertJsonPath('message', 'Credenciales incorrectas');
+
+        Sanctum::actingAs($cashier);
+        $this->postJson('/api/ventas', $this->saleData($client->id, $product->id, true))
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'Stock insuficiente de Bisagra demo');
+
+        $this->assertEquals(1, $product->fresh()->stock);
+        $this->assertDatabaseCount('ventas', 0);
+    }
+
+    public function test_login_token_can_read_session_and_logout_revokes_it(): void
+    {
+        $seller = $this->userWithRole('vendedor');
+        $login = $this->postJson('/api/login', [
+            'email' => $seller->email,
+            'password' => 'password',
+        ])->assertOk()->assertJsonPath('user.role_name', 'vendedor');
+
+        $token = $login->json('token');
+        $this->withToken($token)->getJson('/api/auth/me')->assertOk()->assertJsonPath('role_name', 'vendedor');
+        $this->withToken($token)->postJson('/api/logout')->assertOk();
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+        Auth::forgetGuards();
+        $this->withToken($token)->getJson('/api/auth/me')->assertUnauthorized();
+    }
+
+    public function test_invalid_quantity_and_duplicate_lines_over_stock_are_rejected(): void
+    {
+        $seller = $this->userWithRole('vendedor', ['ventas.crear']);
+        $client = Cliente::create(['nombre' => 'Cliente de cantidades', 'tipo_cliente' => 'regular']);
+        $product = Producto::create(['nombre' => 'Tornillo demo', 'precio' => 1, 'stock' => 1, 'tipo' => 'accesorio']);
+        Sanctum::actingAs($seller);
+
+        $invalidQuantity = $this->saleData($client->id, $product->id);
+        $invalidQuantity['productos'][0]['cantidad'] = 0;
+        $this->postJson('/api/ventas', $invalidQuantity)->assertUnprocessable();
+
+        $duplicateLines = $this->saleData($client->id, $product->id);
+        $duplicateLines['productos'] = [
+            ['producto_id' => $product->id, 'cantidad' => 1, 'precio' => 1],
+            ['producto_id' => $product->id, 'cantidad' => 1, 'precio' => 1],
+        ];
+        $this->postJson('/api/ventas', $duplicateLines)
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'Stock insuficiente de Tornillo demo');
+
+        $this->assertEquals(1, $product->fresh()->stock);
+        $this->assertDatabaseCount('ventas', 0);
     }
 
     public function test_cashier_collects_pending_sale_once_and_validates_transfer_before_stock_changes(): void
@@ -124,6 +189,26 @@ class Apf3WorkflowTest extends TestCase
             'pagos' => [['metodo' => 'efectivo', 'monto' => 236]],
         ])->assertStatus(409);
         $this->assertEquals(3, $product->fresh()->stock);
+    }
+
+    public function test_catalog_inventory_and_credit_queries_follow_permissions(): void
+    {
+        $seller = $this->userWithRole('vendedor', [
+            'productos.ver', 'clientes.ver', 'stock_alertas.ver', 'creditos.ver',
+        ]);
+        $restricted = $this->userWithRole('cliente', []);
+
+        Sanctum::actingAs($seller);
+        $this->getJson('/api/productos')->assertOk();
+        $this->getJson('/api/clientes')->assertOk();
+        $this->getJson('/api/stock-alertas')->assertOk();
+        $this->getJson('/api/creditos')->assertOk();
+
+        Sanctum::actingAs($restricted);
+        $this->getJson('/api/productos')->assertForbidden();
+        $this->getJson('/api/clientes')->assertForbidden();
+        $this->getJson('/api/stock-alertas')->assertForbidden();
+        $this->getJson('/api/creditos')->assertForbidden();
     }
 
     private function userWithRole(string $roleName, array $permissions = []): User

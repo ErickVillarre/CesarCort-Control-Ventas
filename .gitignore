@@ -16,6 +16,11 @@
 /public/build
 /public/hot
 /public/storage
+/backend/public/index.html
+/backend/public/assets/
+/backend/public/logo.png
+/backend/public/icons.svg
+/backend/public/favicon.svg
 /storage/*.key
 /storage/pail
 /vendor
