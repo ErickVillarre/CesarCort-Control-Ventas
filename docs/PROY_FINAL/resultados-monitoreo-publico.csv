@@ -1,0 +1,8 @@
+﻿"timestamp_utc","status_code","status","latency_ms","severity","consecutive_failures","detail"
+"2026-12-11T14:08:36+00:00","0","error","3085.47","ERROR","1","connection_failed"
+"2026-12-11T14:09:47+00:00","0","error","10174.14","ERROR","2","connection_failed"
+"2026-12-11T14:10:48+00:00","200","ok","990.46","INFO","0","healthy"
+"2026-12-11T14:11:48+00:00","200","ok","743.25","INFO","0","healthy"
+"2026-12-11T14:12:50+00:00","200","ok","1304.25","WARNING","0","healthy"
+"2026-12-11T14:13:51+00:00","200","ok","1265.05","WARNING","0","healthy"
+"2026-12-11T14:14:52+00:00","200","ok","1315.05","WARNING","0","healthy"

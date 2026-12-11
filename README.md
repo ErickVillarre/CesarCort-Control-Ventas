@@ -52,7 +52,7 @@ scripts/start-demo.ps1 -LocalOnly
 
 Abre `http://127.0.0.1:8000/login`. El monitor independiente escribe en `%LOCALAPPDATA%\CesarControl\apf3-demo\monitor.csv`. Las credenciales privadas están en `%LOCALAPPDATA%\CesarControl\apf3-demo\credenciales-demo.txt`. Para detener únicamente los procesos registrados por esta demostración: `scripts/stop-demo.ps1`.
 
-La publicación HTTPS con Cloudflare Quick Tunnel se intentó y recibió HTTP 429 al aprovisionar. No hay una URL pública activa en este corte. Si Quick Tunnel vuelve a aprovisionar, `scripts/start-tunnel.ps1` conecta el proceso local ya iniciado sin reconstruir ni detener la API. Consulta [operacion-demo.md](docs/PROY_FINAL/operacion-demo.md) antes de la exposición; el acceso local solo funciona desde esta PC.
+La publicación HTTPS temporal está activa en [albany-explanation-movie-grounds.trycloudflare.com](https://albany-explanation-movie-grounds.trycloudflare.com/login). Los dos primeros intentos recibieron HTTP 429; el tercero aprovisionó el enlace. Consulta [operacion-demo.md](docs/PROY_FINAL/operacion-demo.md) para límites y recuperación: el túnel depende de los procesos de esta laptop y la prueba desde otra red todavía está pendiente.
 
 ## Verificación
 

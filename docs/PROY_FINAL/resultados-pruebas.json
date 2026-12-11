@@ -1,0 +1,97 @@
+{
+  "fecha": "2026-12-11",
+  "zona_horaria_operativa": "America/Lima",
+  "origen": {
+    "repositorio": "https://github.com/ErickVillarre/CesarCort-Control-Ventas.git",
+    "rama": "apf3-integrador-ii",
+    "commit": "41227be1b00744b683ab4909ddd0cf542178e3aa"
+  },
+  "entrega": {
+    "rama": "entrega-final-integrador-ii",
+    "commit_aplicacion_probado": "562b3c864b085ba87fbd4262c981583b1489aa8a",
+    "commit_medicion_accesibilidad": "bf44cf12d768e9b6e283880d6373a24ba822f29a"
+  },
+  "entorno": {
+    "os": "Windows x64",
+    "php": "8.4.28",
+    "composer": "2.11.4",
+    "laravel": "12.77.0",
+    "node": "22.15.0",
+    "npm": "10.9.2",
+    "react": "19.2.5",
+    "vite": "8.3.6",
+    "python": "3.13.0",
+    "php_sqlite": "3.54.1",
+    "database": "SQLite aislada con datos APF3 sintéticos"
+  },
+  "comprobaciones": [
+    {"comando": "npm ci", "resultado": "PASS", "detalle": "Dependencias instaladas desde frontend/package-lock.json"},
+    {"comando": "npm run lint", "resultado": "PASS", "detalle": "ESLint sin errores"},
+    {"comando": "npm run build", "resultado": "PASS", "detalle": "Vite 8.3.6; SPA same-origin"},
+    {"comando": "npm audit --json", "resultado": "PASS", "detalle": "0 vulnerabilidades en el árbol auditado"},
+    {"comando": "composer validate --strict", "resultado": "PASS", "detalle": "composer.json y lockfile válidos"},
+    {"comando": "composer audit --locked --format=summary", "resultado": "PASS", "detalle": "Sin avisos"},
+    {"comando": "php artisan test", "resultado": "PASS", "detalle": "14 pruebas; 119 aserciones"},
+    {"comando": "py -3 tests/backup_restore_test.py", "resultado": "PASS", "detalle": "Respaldo y restauración aislados; rechaza sobrescribir destino existente"},
+    {"comando": "py -3 tests/monitor_simulation.py", "resultado": "PASS", "detalle": "Tres HTTP 503 aislados; severidades ERROR, ERROR, CRITICAL; app sin interrupción"},
+    {"comando": "py -3 docs/APF3/verificar_contraste.py --output docs/PROY_FINAL/contraste-accesibilidad.json", "resultado": "PASS", "detalle": "Seis modos, 15 pares por modo; mínimo 5.56:1"},
+    {"comando": "Verificación HTTP local de roles", "resultado": "PASS", "detalle": "Admin y gerente: productos/incidentes 200; vendedor: productos 200 e incidentes 403; los tres login y /auth/me correctos"},
+    {"comando": "GET /login y GET /api/health en el host local", "resultado": "PASS", "detalle": "SPA 200 y health status/database ok"}
+  ],
+  "consistencia_negocio": {
+    "seed": {"productos": 12, "clientes": 5, "ventas": 4, "pagos": 3, "creditos": 1, "saldo_credito_y_cliente": 118},
+    "dashboard_seed": {"resultado": "PASS", "ventas": 4},
+    "ventas": ["encabezado y detalle persistidos", "stock insuficiente y líneas duplicadas rechazadas", "cantidad 0 rechazada", "doble cobro no descuenta stock por segunda vez", "token se revoca al cerrar sesión"]
+  },
+  "respaldo_real": {
+    "resultado": "PASS",
+    "integrity_check": "ok",
+    "tablas": 46,
+    "hash_sha256_coincidente": true,
+    "duracion_respaldo_ms": 281.71,
+    "duracion_restauracion_ms": 176.25,
+    "filas": {"productos": 12, "clientes": 5, "ventas": 4, "pagos": 3, "creditos": 1, "incidentes": 0},
+    "nota": "La restauración se hizo a otro archivo SQLite; no reemplazó la base activa. Las duraciones son operaciones locales de archivo, no RTO de la aplicación completa."
+  },
+  "monitor_real": {
+    "archivo": "resultados-monitoreo.csv",
+    "inicio_utc": "2026-12-11T13:49:56Z",
+    "fin_utc": "2026-12-11T14:03:01Z",
+    "muestras": 14,
+    "http_200_sanas": 14,
+    "latencia_min_ms": 285.23,
+    "latencia_max_ms": 511.39,
+    "severidad": "INFO en todas las muestras",
+    "alcance": "Health local; no estima disponibilidad mensual ni externa"
+  },
+  "monitor_publico": {
+    "archivo": "resultados-monitoreo-publico.csv",
+    "inicio_utc": "2026-12-11T14:08:36Z",
+    "fin_utc": "2026-12-11T14:14:52Z",
+    "muestras": 7,
+    "secuencia": "ERROR, ERROR, INFO, INFO, WARNING, WARNING, WARNING",
+    "detalle": "Las dos primeras muestras detectaron DNS aún no propagado; después cinco health checks dieron HTTP 200, dos INFO y tres WARNING por latencia de 1265–1315 ms.",
+    "alcance": "Comprobación HTTPS realizada desde la laptop anfitriona, no desde una segunda red"
+  },
+  "demo": {
+    "url_local": "http://127.0.0.1:8000/login",
+    "url_publica_https": "https://albany-explanation-movie-grounds.trycloudflare.com/login",
+    "cloudflare_quick_tunnel": "Los dos primeros intentos controlados recibieron HTTP 429. El tercer intento con cloudflared 2026.12.0 aprovisionó este hostname; el proceso sigue activo.",
+    "prueba_via_hostname_publico": {
+      "realizada_desde": "Laptop anfitriona, vía HTTPS por el hostname público",
+      "login_html": 200,
+      "bundle_js": 200,
+      "bundle_apunta_a_localhost": false,
+      "health_api": "200 status=ok database=ok",
+      "roles": "Admin y gerente: productos/incidentes 200; vendedor: productos/clientes/inventario/créditos 200, incidentes 403; login/perfil correctos para los tres."
+    },
+    "procesos_al_cierre": ["API PHP loopback", "cloudflared Quick Tunnel", "monitor Python independiente"],
+    "browser_automatizado_actual": "No ejecutado; Playwright y ejecutable de navegador no están disponibles en el entorno.",
+    "prueba_movil_fisica_o_desde_otra_red": "Pendiente"
+  },
+  "ci": {
+    "workflow": ".github/workflows/apf3-ci.yml",
+    "rama_nueva_configurada": true,
+    "ejecucion_github_actions": "Pendiente de que termine el push a la rama autorizada"
+  }
+}
